@@ -1,4 +1,4 @@
-# Planora — AI Student & Personal Planner
+# Planora: AI Student & Personal Planner
 
 Planora is a web planner for organizing assignments, personal tasks, and events. It includes a dashboard, calendar, weekly availability, Gemini AI planning advice, a focus timer, and optional Google Calendar synchronization. It uses Node.js, Express, Neon PostgreSQL, and Socket.IO.
 
