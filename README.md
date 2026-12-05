@@ -1,66 +1,18 @@
-# Planora — AI-Powered Planner (Neon Edition)
+# Planora — AI Student & Personal Planner
 
-Backend foundation built with Node.js, Express, Neon PostgreSQL, JWT authentication, bcryptjs, Socket.IO, and JSONPlaceholder.
+Planora is a web planner for organizing assignments, personal tasks, and events. It includes a dashboard, calendar, weekly availability, Gemini AI planning advice, a focus timer, and optional Google Calendar synchronization. It uses Node.js, Express, Neon PostgreSQL, and Socket.IO.
 
-## Prerequisites
-- Node.js 20+
-- Neon account and PostgreSQL database
-- Postman (optional)
+## Getting started
 
-## Setup
-1. Create a Neon project at https://console.neon.tech/.
-2. Open the Neon SQL Editor and execute `sql/schema.sql`.
-3. Copy `.env.example` to `.env` and configure `DATABASE_URL`, `JWT_SECRET` (at least 32 random characters), and `CORS_ORIGIN`.
-4. Run `npm install` and `npm run dev`.
-5. Open `http://localhost:3000/api/health`.
+1. Install Node.js 20 or newer and run `npm install`.
+2. Copy `.env.example` to `.env` and set your Neon `DATABASE_URL` and a random `JWT_SECRET` of at least 32 characters. Keep credentials private.
+3. For a new database, run the SQL files in Neon SQL Editor in this order: `schema.sql`, `upgrade.sql`, `latest_features.sql`, `google_calendar_sync.sql`, `idle_sessions.sql`. For an existing database, apply only missing migrations.
+4. Run `npm start` and open http://localhost:3000.
+5. Register or sign in, add tasks and events, set weekly availability in Settings, and use the dashboard and calendar to track progress. Restore deleted items from Recently Deleted.
 
-Generate a JWT secret in PowerShell:
-`node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`
+## Optional integrations
 
-Keep `.env` private. Use the Neon pooled connection string from the Neon dashboard with TLS (`sslmode=require`). The database credential is backend-only.
+- **Gemini:** Set `GEMINI_API_KEY` and a supported `GEMINI_MODEL` to enable AI task breakdowns and scheduling advice.
+- **Google Calendar:** Enable the Calendar API in Google Cloud, create a web OAuth client with redirect URI `http://localhost:3000/api/calendar/callback`, configure the consent screen and test users, and fill in the Google variables in `.env`. Use a strong random `CALENDAR_TOKEN_KEY` (retain the existing key for existing connections). Connect from Settings and use Retry to export existing items. Synchronization is one-way from Planora; the server must remain running. Disconnecting leaves exported Google events intact and reconnecting may create duplicates.
 
-## REST endpoints
-| Method | Path | Authorization | Purpose |
-|---|---|---|---|
-| GET | `/api/health` | None | Verify backend and database connectivity |
-| POST | `/api/auth/signup` | None | Create account `{ "email": "...", "password": "..." }` |
-| POST | `/api/auth/login` | None | Obtain JWT access token |
-| GET | `/api/auth/me` | Bearer JWT | View current account |
-| GET | `/api/tasks` | Bearer JWT | List own tasks |
-| POST | `/api/tasks` | Bearer JWT | Create task |
-| GET | `/api/tasks/:id` | Bearer JWT | Read own task |
-| PATCH | `/api/tasks/:id` | Bearer JWT | Update own task |
-| DELETE | `/api/tasks/:id` | Bearer JWT | Delete own task |
-| GET | `/api/external/sample-tasks` | Bearer JWT | JSONPlaceholder sample task feed |
-| GET | `/api/admin/stats` | Admin JWT | Aggregate user/task counts |
-
-Task payload example:
-```json
-{"title":"Complete backend checkpoint","description":"Test Neon CRUD","due_at":"2026-10-25T23:00:00Z","estimated_minutes":120,"priority":"high","category":"school","completed":false}
-```
-
-In Postman, send a login request and use the returned `access_token` under Authorization > Bearer Token for protected routes.
-
-## Real-time
-Socket.IO clients connect to the backend with `auth: { token: accessToken }`. On authenticated connection, each client joins its private user room. The backend emits `task:created`, `task:updated`, and `task:deleted` events to that room after successful database writes. The frontend must subscribe and refresh its state; this repository does not include a frontend.
-
-## Roles
-All signups get the `user` role. The `admin` role is never assigned by public endpoints. To designate an admin for a class demo, use the Neon SQL Editor manually on a trusted account:
-```sql
-UPDATE users SET role = 'admin' WHERE email = 'your-admin@example.com';
-```
-Never expose this operation to public users. Admin-only route: `/api/admin/stats`.
-
-## Planned integrations (not implemented in this checkpoint starter)
-- Gemini API for task breakdown, prioritization and scheduling recommendations
-- Google Calendar API with OAuth consent for external events and calendar sync
-- Availability, reminders, Pomodoro sessions and scheduling persistence
-- Frontend dashboard and calendar
-
-## Security notes / known limitations
-- Uses bcrypt password hashes, expiring JWTs, parameterized SQL, ownership filters and basic auth rate limiting.
-- Email verification, password reset, refresh tokens, logout revocation, advanced validation, audit logging, database-level row security and automated tests should be added before production.
-- Neon provides PostgreSQL hosting, not Supabase Auth or Supabase Realtime. Authentication and live events are implemented in the Express backend.
-- Socket.IO events are emitted by this Node process after API writes, not for direct database edits or other server instances. For horizontal scaling, use a shared adapter or database change feed.
-- JSONPlaceholder is a demonstration/sample feed. Consider a more meaningful public data integration for the final project.
-- Google Calendar integration will require user OAuth authorization; a simple API key does not grant access to private calendars.
+Run `npm test` to execute the automated tests. Never commit `.env` or API credentials.

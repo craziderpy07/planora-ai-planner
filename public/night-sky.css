@@ -1,0 +1,376 @@
+/* Style the animated sky, experience bars, and shared interface controls. */
+
+/* Night sky: solid colors, decorative pixel stars, accessible motion controls. */
+
+:root {
+    background: #080e20;
+    --glass: #1e2b45;
+}
+
+body {
+    background: #080e20;
+}
+
+#night-sky {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+
+#app, #auth {
+    position: relative;
+    z-index: 1;
+}
+
+aside {
+    background: rgba(25,38,61,.96);
+}
+
+.panel, .stats article, .auth-card {
+    background: rgba(30,43,69,.96);
+}
+
+.night-star {
+    position: absolute;
+    width: var(--size);
+    height: var(--size);
+    background: #d9eaff;
+    opacity: .65;
+    animation: night-twinkle var(--period) ease-in-out var(--delay) infinite;
+}
+
+.night-star.cross {
+    clip-path: polygon(40% 0,60% 0,60% 40%,100% 40%,100% 60%,60% 60%,60% 100%,40% 100%,40% 60%,0 60%,0 40%,40% 40%);
+}
+
+@keyframes night-twinkle {
+    0%,100% {
+        opacity: .25;
+    }
+    50% {
+        opacity: .95;
+    }
+}
+
+html.stars-paused .night-star {
+    animation: none;
+    opacity: .65;
+}
+
+.night-setting {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+}
+
+.night-setting input {
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .night-star {
+        animation: none !important;
+        opacity: .65;
+    }
+}
+
+@media (forced-colors: active) {
+    #night-sky {
+        display: none;
+    }
+}
+
+/* Compact Google event results and pixel experience bars. */
+
+#google-events-section {
+    margin-top: 16px;
+    border: 1px solid #8399bc;
+    border-radius: 8px;
+    padding: 0 12px;
+    background: #142139;
+}
+
+#google-events-section[hidden] {
+    display: none;
+}
+
+#google-events-section summary {
+    cursor: pointer;
+    padding: 12px 0;
+    min-height: 44px;
+    font-weight: 700;
+    color: #f4f8ff;
+}
+
+#google-events-section summary:focus-visible, #google-events:focus-visible {
+    outline: 3px solid #ffe58a;
+    outline-offset: 3px;
+}
+
+#google-event-count {
+    color: #c1ddff;
+    font-size: .85em;
+}
+
+#google-events {
+    max-height: 240px;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    margin: 0 0 12px;
+    padding-right: 8px;
+}
+
+.progress-track.pixel-exp {
+    display: grid;
+    grid-template-columns: repeat(20, minmax(0, 1fr));
+    gap: 3px;
+    height: 22px;
+    padding: 3px;
+    border-radius: 0;
+    background: #10182d;
+}
+
+.exp-segment {
+    background: #465674;
+    min-width: 0;
+}
+
+.exp-segment-fill {
+    height: 100%;
+    background: #a3e5c5;
+}
+
+.pixel-exp.events-exp .exp-segment-fill {
+    background: #c6b5ff;
+}
+
+@media (forced-colors: active) {
+    .exp-segment {
+        border: 1px solid CanvasText;
+    }
+    .exp-segment-fill {
+        background: Highlight;
+        forced-color-adjust: none;
+    }
+}
+
+/* Keep the creation panels aligned with the AI schedule. */
+
+#calendar-tools {
+    align-items: stretch;
+}
+
+#calendar-tools .calendar-add-stack {
+    align-content: stretch;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+#calendar-tools .calendar-add-stack > .panel {
+    margin: 0;
+}
+
+.calendar-scroll {
+    overflow-x: auto;
+    padding: 4px;
+}
+
+#calendar-grid {
+    min-width: 980px;
+    gap: 8px;
+    align-items: stretch;
+}
+
+#calendar-grid .calendar-day {
+    min-height: 130px;
+    padding: 10px;
+}
+
+#calendar-grid .calendar-entry {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    padding: 5px;
+}
+
+#calendar-grid .calendar-chip {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    overflow: visible;
+    font-size: 13px;
+    line-height: 1.45;
+    padding: 8px;
+    text-align: left;
+    justify-content: flex-start;
+}
+
+#calendar-grid .calendar-remove {
+    align-self: flex-end;
+    min-height: 44px;
+    min-width: 44px;
+}
+
+@keyframes button-jiggle {
+    0%,100% {
+        transform: rotate(0);
+    }
+    25% {
+        transform: rotate(-2deg);
+    }
+    75% {
+        transform: rotate(2deg);
+    }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    button:not(:disabled):hover {
+        animation: button-jiggle .32s ease-in-out;
+    }
+}
+
+/* Authentication feedback and shared action colors. */
+
+#toggle-auth {
+    display: inline-block;
+    color: #c1ddff;
+    text-decoration: underline;
+    margin-top: 16px;
+    padding: 8px;
+}
+
+#toggle-auth:focus-visible {
+    outline: 3px solid #ffe58a;
+    outline-offset: 3px;
+}
+
+button.danger:not(:disabled), #auth-submit.failure {
+    color: #ffc0ba;
+    border: 2px solid #ffc0ba;
+    background: #392331;
+    box-shadow: none;
+}
+
+button.positive:not(:disabled), #auth-submit.success {
+    color: #a3e5c5;
+    border: 2px solid #a3e5c5;
+    background: #17372f;
+    box-shadow: none;
+}
+
+button.warning:not(:disabled) {
+    color: #ffe58a;
+    border: 2px solid #ffe58a;
+    background: #393324;
+    box-shadow: none;
+}
+
+#auth-notification.failure {
+    color: #ffc0ba;
+    background: #392331;
+    border: 2px solid #ffc0ba;
+}
+
+#auth-notification.success {
+    color: #a3e5c5;
+    background: #17372f;
+    border: 2px solid #a3e5c5;
+}
+
+#auth-notification {
+    max-width: min(440px, 90vw);
+}
+
+@keyframes auth-shake {
+    0%,100% {
+        transform: translateX(0);
+    }
+    25%,75% {
+        transform: translateX(-5px);
+    }
+    50% {
+        transform: translateX(5px);
+    }
+}
+
+#auth-submit.failure, #auth-submit.success {
+    animation: auth-shake .5s ease-in-out;
+}
+
+#auth-notification::backdrop {
+    background: #080f2580;
+}
+
+#google-calendar-panel {
+    grid-column: 1 / -1;
+}
+
+.google-actions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.google-actions button {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+#focus-banner {
+    position: sticky;
+    top: 8px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+    background: #1e2b45;
+}
+
+#focus-banner[hidden] {
+    display: none;
+}
+
+#banner-timer {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 1.6rem;
+    color: #c1ddff;
+    font-variant-numeric: tabular-nums;
+}
+
+#banner-task {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 850px) {
+    .google-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 420px) {
+    .google-actions {
+        grid-template-columns: 1fr;
+    }
+}
+
+#auth-submit.success:disabled, #auth-submit.failure:disabled {
+    opacity: 1;
+}
+
+#settings .two-col > .panel:first-child {
+    grid-column: 1 / -1;
+}
+
+#focus-banner .inline {
+    margin: 0;
+}

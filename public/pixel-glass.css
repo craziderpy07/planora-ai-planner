@@ -1,0 +1,308 @@
+:root {
+    color-scheme: dark;
+    font-family: system-ui, 'Segoe UI', sans-serif;
+    color: #f4f8ff;
+    background: #10182d;
+    --glass: #24334d;
+    --muted: #d1def2;
+    --edge: #8399bc;
+    --accent: #c1ddff;
+    --focus: #ffe29a;
+}
+
+body {
+    background: #10182d;
+    background-attachment: fixed;
+}
+
+main {
+    min-width: 0;
+}
+
+h1,h2,h3,.logo,.stats strong,#timer {
+    font-family: system-ui, 'Segoe UI', sans-serif;
+}
+
+.logo,.eyebrow {
+    font-family: ui-monospace, Consolas, monospace;
+    letter-spacing: 1px;
+}
+
+.logo {
+    color: #c1ddff;
+    text-shadow: 3px 3px #10182d;
+}
+
+aside {
+    background: #19263d;
+    border-right: 1px solid var(--edge);
+    color: #f4f8ff;
+}
+
+.nav button {
+    color: #e1ebff;
+    background: transparent;
+    border: 1px solid transparent;
+}
+
+.nav button.active,.nav button:hover {
+    background: #c1ddff;
+    color: #10213e;
+    border-color: #e4efff;
+}
+
+.panel,.stats article,.auth-card,dialog {
+    background: var(--glass);
+    color: #f4f8ff;
+    border: 1px solid var(--edge);
+    border-radius: 18px;
+    box-shadow: inset 0 1px 0 #ffffff40, 0 8px 24px #080f254d;
+}
+
+.panel-heading {
+    border-bottom: 1px solid #8399bc;
+    padding-bottom: 12px;
+}
+
+.panel h2 {
+    letter-spacing: .2px;
+}
+
+.muted,small,.stats span,header p,.eyebrow {
+    color: var(--muted);
+}
+
+.stats strong,#timer {
+    color: #c1ddff;
+    font-variant-numeric: tabular-nums;
+}
+
+.stats strong {
+    font-family: ui-monospace, Consolas, monospace;
+}
+
+button {
+    background: #c1ddff;
+    color: #10213e;
+    border: 1px solid #e0efff;
+    border-radius: 9px;
+    box-shadow: inset 0 1px #fff;
+    min-height: 44px;
+}
+
+button.secondary {
+    background: #344762;
+    color: #f4f8ff;
+    border-color: #9cb1d0;
+}
+
+button.link,button.subtle {
+    background: transparent;
+    color: #c1ddff;
+    border-color: #8399bc;
+    box-shadow: none;
+}
+
+button.danger {
+    background: #7d263c;
+    color: #fff;
+    border-color: #ffb5c3;
+}
+
+button:disabled {
+    opacity: 1;
+    background: #46536a;
+    color: #e0e8f5;
+    border-color: #8399bc;
+}
+
+button:hover:not(:disabled) {
+    filter: brightness(1.08);
+}
+
+input,select,textarea {
+    background: #142139;
+    color: #f4f8ff;
+    border: 1px solid #9cb1d0;
+    border-radius: 8px;
+}
+
+input::placeholder,textarea::placeholder {
+    color: #c4d1e5;
+    opacity: 1;
+}
+
+input[type=checkbox] {
+    accent-color: #a3e5c5;
+}
+
+.task-row input[type=checkbox] {
+    width: 24px !important;
+    height: 24px;
+    min-height: 24px;
+    flex-basis: 24px;
+}
+
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+}
+
+.task-row,.event-row,.result-item {
+    border-color: #8399bc;
+}
+
+.task-row button,.event-row button {
+    min-height: 44px;
+}
+
+.pill {
+    background: #c6b5ff;
+    color: #211b40;
+    font-weight: 700;
+}
+
+.pill.high {
+    background: #ffc0ba;
+    color: #541e24;
+}
+
+.pill.low {
+    background: #a3e5c5;
+    color: #143b2c;
+}
+
+.done {
+    opacity: 1;
+    color: #d1def2;
+}
+
+.progress-track {
+    background: #142139;
+    border: 1px solid #8399bc;
+    height: 15px;
+    border-radius: 3px;
+}
+
+.progress-fill {
+    background: #a3e5c5;
+}
+
+.calendar-day {
+    background: #19263d;
+    border-color: #8399bc;
+}
+
+.calendar-day.today {
+    background: #344762;
+    border: 2px solid #c1ddff;
+}
+
+.calendar-day.other {
+    opacity: 1;
+    color: #c4d1e5;
+    background: #142139;
+}
+
+.calendar-entry,.calendar-entry:has(.task) {
+    background: #344762;
+    border: 1px solid #8399bc;
+}
+
+.calendar-entry:has(.task) {
+    background: #443b65;
+}
+
+.calendar-entry .calendar-chip,.calendar-entry .calendar-chip.task {
+    color: #f4f8ff;
+    box-shadow: none;
+}
+
+.calendar-remove {
+    background: transparent;
+    color: #ffc0ba;
+    border: 0;
+    box-shadow: none;
+}
+
+.calendar-remove:hover {
+    background: #7d263c;
+}
+
+.calendar-entry button {
+    min-height: 32px;
+}
+
+.calendar-entry .calendar-remove {
+    min-width: 32px;
+}
+
+.calendar-add-stack {
+    display: grid;
+    gap: var(--section-gap);
+    align-content: start;
+}
+
+#message:not(:empty) {
+    background: #344762;
+    color: #f4f8ff;
+    border: 1px solid #8399bc;
+}
+
+.error {
+    color: #ffc0ba;
+}
+
+.auth-screen {
+    background: transparent;
+}
+
+dialog::backdrop {
+    background: #080f25c9;
+}
+
+button[hidden] {
+    display: none !important;
+}
+
+.sidebar-bottom button {
+    margin-top: 12px;
+}
+
+@media (max-width: 700px) {
+    .calendar-grid {
+        gap: 3px;
+    }
+    .calendar-entry {
+        flex-wrap: wrap;
+    }
+    .calendar-entry .calendar-chip {
+        flex-basis: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+    .calendar-entry .calendar-remove {
+        min-width: 24px;
+    }
+    #timer {
+        font-size: clamp(40px, 12vw, 80px);
+        margin: 20px 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,*::before,*::after {
+        transition: none !important;
+        animation: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+@media (forced-colors: active) {
+    button,input,select,textarea,.panel,.calendar-day {
+        border: 1px solid ButtonText;
+    }
+    button:focus-visible {
+        outline: 3px solid Highlight;
+    }
+}

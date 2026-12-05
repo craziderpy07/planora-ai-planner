@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1"><title>Planora | Your day, thoughtfully planned</title>
+        <link rel="stylesheet" href="/styles.css">
+        <link rel="stylesheet" href="/layout.css">
+        <link rel="stylesheet" href="/pixel-glass.css">
+        <link rel="stylesheet" href="/night-sky.css">
+        <link rel="stylesheet" href="/game-hud.css">
+    </head>
+    <body>
+        <div id="night-sky" aria-hidden="true">
+        </div>
+        <!-- The authentication screen lets users register or log in. -->
+        <div id="auth" class="auth-screen">
+            <div class="auth-card">
+                <div class="logo">✦ Planora</div>
+                <p>An AI-powered planner to help your life.</p>
+                <form id="auth-form" novalidate>
+                    <input id="email" aria-label="Email address" type="email" placeholder="Email address" required>
+                    <input id="password" aria-label="Password" type="password" placeholder="Password (8+ characters)" required minlength="8">
+                    <button id="auth-submit">Log In</button>
+                </form>
+                <a href="#signup" id="toggle-auth">New Here? Create an Account!</a><p id="auth-error" class="error"></p>
+            </div>
+        </div>
+
+        <!-- The home page is only visible to signed-in users. -->
+        <div id="app" hidden>
+            <aside>
+                <div class="logo">✦ Planora</div>
+                <div class="sidebar-bottom"><span id="account"></span><button id="logout" class="danger">Sign Out</button>
+                </div>
+                <div class="nav">
+                    <button data-view="dashboard" class="active">◫ Dashboard</button>
+                    <button data-view="calendar">▦ Calendar</button>
+                    <button data-view="focus">◷ Pomodoro Timer</button>
+                    <button data-view="settings">⚙ Settings</button>
+                </div>
+            </aside>
+            <main>
+                <div id="focus-banner" class="panel" hidden>
+                    <div><strong>Focus Session</strong>
+                        <div id="banner-task">
+                        </div>
+                    </div>
+                    <strong id="banner-timer">25:00</strong>
+                    <div class="inline"><button id="banner-start" class="positive">Start</button><button id="banner-pause" class="warning">Pause</button>
+                    </div>
+                </div>
+                <header>
+                    <div>
+                        <div class="eyebrow">YOUR PERSONAL PLANNER</div>
+                        <h1 id="page-title">Dashboard</h1><p id="subtitle">Your AI-powered Planner.</p>
+                    </div>
+                    <button id="new-task">+ New Task</button>
+                </header>
+                <div id="message" role="status">
+                </div>
+
+                <!-- The dashboard combines tasks, events, and progress. -->
+                <section id="dashboard" class="view">
+                    <div class="stats">
+                        <article><span>To Do</span><strong id="stat-open">0</strong>
+                        </article>
+                        <article><span>Completed</span><strong id="stat-done">0</strong>
+                        </article>
+                        <article><span>Upcoming</span><strong id="stat-soon">0</strong>
+                        </article>
+                        <article><span>Focus Time</span><strong id="stat-focus">0m</strong>
+                        </article>
+                    </div>
+                    <div class="two-col">
+                        <article class="panel">
+                            <div class="panel-heading"><h2>Up Next</h2><select id="task-filter" aria-label="Filter tasks and events"><option value="tasks">All Tasks</option><option value="events">All Events</option><option value="open">To Do</option><option value="upcoming">Upcoming</option><option value="completed">Completed</option></select>
+                            </div>
+                            <div id="upcoming">
+                            </div>
+                        </article>
+                        <article class="panel">
+                            <div class="panel-heading"><h2>Your Progress</h2>
+                            </div>
+                            <div id="progress">
+                            </div>
+                            <h3>Plan with Gemini AI</h3><p class="muted">Choose a task to break it into manageable steps.</p><select id="ai-task" aria-label="Task for AI breakdown"></select><button id="ai-plan" class="secondary">Generate Task Breakdown</button>
+                            <div id="ai-result">
+                            </div>
+                        </article>
+                    </div>
+                    <div id="trash-dashboard" class="panel trash-host">
+                    </div>
+                </section>
+
+                <!-- The calendar displays deadlines and AI scheduling tools. -->
+                <section id="calendar" class="view" hidden>
+                    <div class="two-col" id="calendar-tools">
+                        <div class="calendar-add-stack">
+                            <article class="panel"><h2>Add a Task</h2><button type="button" id="calendar-new-task">+ New Task</button>
+                            </article>
+                            <article class="panel"><h2>Add an Event</h2><button type="button" id="new-event">+ New Event</button>
+                            </article>
+                        </div>
+                        <article class="panel"><h2>Smart Scheduling</h2><p class="muted">Gemini AI suggests how to use your available time around deadlines and existing events. Recommendations are advice only.</p><button id="schedule" class="secondary">Generate AI Suggestions</button>
+                            <div id="schedule-results">
+                            </div>
+                        </article>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-heading"><h2>Calendar</h2>
+                            <div class="inline"><button class="secondary" id="prev-month" aria-label="Previous month">←</button><strong id="month-label"></strong><button class="secondary" id="next-month" aria-label="Next month">→</button>
+                            </div>
+                        </div>
+                        <div class="calendar-scroll" tabindex="0" role="region" aria-label="Monthly calendar, scroll horizontally if needed">
+                            <div id="calendar-grid" class="calendar-grid">
+                            </div>
+                        </div>
+                    </div>
+                    <div id="trash-calendar" class="panel trash-host">
+                    </div>
+                </section>
+
+                <!-- The focus page lets users configure and control their timer. -->
+                <section id="focus" class="view" hidden>
+                    <article class="panel focus-panel">
+                        <h2>Focus Session</h2>
+                        <p class="muted">Give one task your full attention.</p>
+                        <select id="focus-task" aria-label="Task for focus session"></select>
+                        <div id="timer">25:00</div>
+                        <label>Session Length (minutes)<input id="focus-length" type="number" min="1" max="240" value="25"></label>
+                        <div class="inline">
+                            <button id="focus-start" class="positive">Start</button>
+                            <button class="warning" id="focus-pause">Pause</button>
+                            <button class="danger" id="focus-reset">Reset</button>
+                        </div>
+                        <p id="focus-status"></p>
+                    </article>
+                </section>
+
+                <!-- The settings page manages availability and calendar connections. -->
+                <section id="settings" class="view" hidden>
+                    <div class="two-col">
+                        <article class="panel">
+                            <h2>Weekly Availability</h2>
+                            <p class="muted">Choose a weekday and the hours available for planning. Times use your browser's local timezone.</p>
+                            <form id="availability-form">
+                                <select id="weekday" aria-label="Available weekday">
+                                    <option value="0">Sunday</option>
+                                    <option value="1">Monday</option>
+                                    <option value="2">Tuesday</option>
+                                    <option value="3">Wednesday</option>
+                                    <option value="4">Thursday</option>
+                                    <option value="5">Friday</option>
+                                    <option value="6">Saturday</option></select>
+                                    <input id="available-start" aria-label="Availability start time" type="time" value="16:00" required>
+                                    <input id="available-end" aria-label="Availability end time" type="time" value="19:00" required>
+                                    <button>Add Availability</button>
+                            </form>
+                            <div id="availability-list">
+                            </div>
+                        </article>
+                        <article class="panel" id="google-calendar-panel">
+                            <h2>Google Calendar</h2>
+                            <p class="muted">Connect your account to automatically sync task deadlines and events to Google Calendar.</p>
+                            <p id="calendar-status"></p>
+                            <div class="google-actions">
+                                <button id="connect-calendar">Connect Google Calendar</button>
+                                <button id="disconnect-calendar" class="secondary">Disconnect</button>
+                                <button id="load-google" class="secondary">View Google Events</button>
+                                <button id="sync-google" class="secondary">Retry</button>
+                            </div>
+                            <p id="google-sync-status" role="status">
+
+                            </p><details id="google-events-section" hidden>
+                                <summary>Generated Google Events <span id="google-event-count"></span></summary>
+                            <div id="google-events" tabindex="0" role="region" aria-label="Google Calendar events">
+                            </div>
+                            </details>
+                        </article>
+                    </div>
+                    <article class="panel">
+                        <h2>Night Sky Appearance</h2>
+                        <label class="night-setting">
+                            <input type="checkbox" id="night-animation" checked> Animate Twinkling Stars</label>
+                            <p class="muted">Turn off background motion at any time. Your system reduced-motion preference always takes priority.</p>
+                    </article>
+                </section>
+            </main>
+        </div>
+
+        <!-- These dialogs allow users to edit events and tasks. -->
+        <dialog id="event-dialog">
+            <form id="event-form">
+                <div class="panel-heading">
+                    <h2 id="event-form-heading">Add an Event</h2>
+                    <button type="button" id="close-event-dialog" aria-label="Close event dialog" class="subtle">✕</button>
+                </div>
+                <input id="event-id" type="hidden">
+                <input id="event-title" aria-label="Event title" placeholder="Event title" required>
+                <label>Description<textarea id="event-description" rows="2"></textarea></label>
+                <label>Start<input id="event-start" type="datetime-local" required></label>
+                <label>End<input id="event-end" type="datetime-local" required></label>
+                <label>Priority<select id="event-priority">
+                    <option>Low</option>
+                    <option selected>Medium</option>
+                    <option>High</option></select></label>
+                    <label>Category<input id="event-category" value="general" maxlength="100" pattern="[A-Za-z ]+" title="Letters and spaces only"></label>
+                <div class="action-group">
+                    <button id="event-submit">Add to Calendar</button>
+                    <button type="button" class="secondary" id="cancel-event-edit" hidden>Cancel Edit</button>
+                </div>
+            </form>
+        </dialog>
+        <dialog id="task-dialog">
+            <form id="task-form">
+                <div class="panel-heading">
+                    <h2 id="dialog-title">New task</h2>
+                    <button type="button" id="close-dialog" aria-label="Close task dialog" class="subtle">✕</button>
+                </div>
+                <input type="hidden" id="task-id">
+                <label>Title<input id="task-title" required maxlength="255"></label>
+                <label>Description<textarea id="task-description" rows="3"></textarea></label>
+                <div class="form-grid">
+                    <label>Deadline<input id="task-due" type="datetime-local"></label>
+                    <label>Estimated Minutes<input id="task-minutes" type="number" min="1" placeholder="60"></label>
+                    <label>Priority<select id="task-priority">
+                        <option>Low</option>
+                        <option selected>Medium</option>
+                        <option>High</option></select></label><label>Category<input id="task-category" value="general" maxlength="100" pattern="[A-Za-z ]+" title="Letters and spaces only"></label>
+                </div>
+                <button>Save Task</button>
+            </form>
+        </dialog>
+        <dialog id="auth-notification" aria-labelledby="auth-notification-title">
+            <h2 id="auth-notification-title"></h2><p id="auth-notification-text"></p>
+            <button id="auth-notification-ok" type="button">OK</button>
+        </dialog>
+        <dialog id="idle-dialog" aria-labelledby="idle-title">
+            <h2 id="idle-title">Session timed out</h2>
+            <p>You have been inactive for 1 hour and have been logged out. Please sign in again.</p>
+            <button id="idle-ok">OK</button>
+        </dialog>
+        <script src="/socket.io/socket.io.js">
+        </script>
+        <script type="module" src="/app.js">
+        </script>
+        <script src="/night-sky.js">
+        </script>
+    </body>
+</html>
