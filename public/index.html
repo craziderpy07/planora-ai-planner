@@ -184,6 +184,19 @@
                             <input type="checkbox" id="night-animation" checked> Animate Twinkling Stars</label>
                             <p class="muted">Turn off background motion at any time. Your system reduced-motion preference always takes priority.</p>
                     </article>
+                    <!-- Only verified administrators can see these application totals. -->
+                    <article id="admin-section" class="panel" hidden>
+                        <div class="panel-heading">
+                            <h2>Admin</h2>
+                            <button id="refresh-admin" type="button" class="secondary">Refresh Stats</button>
+                        </div>
+                        <p class="muted">Application-wide statistics.</p>
+                        <div class="stats admin-stats">
+                            <article><span>Registered Users</span><strong id="admin-users">—</strong></article>
+                            <article><span>Total Tasks</span><strong id="admin-tasks">—</strong></article>
+                        </div>
+                        <p id="admin-status" role="status"></p>
+                    </article>
                 </section>
             </main>
         </div>

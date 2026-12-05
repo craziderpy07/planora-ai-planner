@@ -235,3 +235,23 @@ select {
     line-height: 1.6;
     overflow-wrap: anywhere;
 }
+
+/* Keep the administrator panel hidden until its role check succeeds. */
+#admin-section[hidden] {
+    display: none;
+}
+
+#admin-section {
+    margin-top: 24px;
+}
+
+.admin-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: 0;
+}
+
+@media (max-width: 480px) {
+    .admin-stats {
+        grid-template-columns: 1fr;
+    }
+}

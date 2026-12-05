@@ -29,7 +29,7 @@ router.get('/connect', requireAuth, (req, res) => {
             error: 'Google Calendar OAuth not configured'
         });
     const state = jwt.sign({
-        sub: req.user.id, purpose: 'google-calendar'
+        sub: req.user.id, sid: req.sessionId, purpose: 'google-calendar'
     }, process.env.JWT_SECRET, {
         expiresIn: '10m'
     });
@@ -49,6 +49,12 @@ router.get('/callback', async (req, res) => {
         const state = jwt.verify(req.query.state, process.env.JWT_SECRET);
         if (state.purpose !== 'google-calendar' || typeof req.query.code !== 'string')
             return res.status(400).send('Invalid callback');
+        // Require the original Planora session to remain active during OAuth.
+        if (!state.sid || !state.sub)
+            return res.status(401).send('Sign in to Planora again');
+        const session = await query("SELECT 1 FROM auth_sessions WHERE id=$1 AND user_id=$2 AND last_activity > now()-interval '1 hour'", [state.sid, state.sub]);
+        if (!session.rowCount)
+            return res.status(401).send('Sign in to Planora again');
         const response = await fetch('https://oauth2.googleapis.com/token', {
             method: 'POST', headers: {
                 'Content-Type': 'application/x-www-form-urlencoded'

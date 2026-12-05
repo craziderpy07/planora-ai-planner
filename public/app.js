@@ -31,6 +31,7 @@ function notice(s) {
 
 // Send requests to the backend and attach the login token when available.
 async function api(path, options = {}) {
+    const requestToken = token;
     const r = await fetch('/api' + path, {
         ...options, headers: {
             'Content-Type': 'application/json', ...(token ? {
@@ -41,7 +42,7 @@ async function api(path, options = {}) {
     if (r.status === 204)
         return null;
     const data = await r.json().catch(() => ({}));
-    if (r.status === 401 && token && !path.startsWith('/auth/login'))
+    if (r.status === 401 && token && token === requestToken && !path.startsWith('/auth/login'))
         endSession(data.code === 'IDLE_TIMEOUT');
     if (!r.ok)
         throw Error(data.error || `Request failed (${r.status})`);
@@ -61,10 +62,13 @@ async function load() {
 
 // Switch between the login screen and workspace and listen for live updates.
 function authView(authorized) {
+    authorized = Boolean(authorized && token && user);
+    clearAdminStats();
     $('auth').hidden = authorized;
     $('app').hidden = !authorized;
     if (authorized) {
         $('account').textContent = user.email;
+        view('dashboard');
         load();
         if (socket)
             socket.disconnect();
@@ -243,6 +247,11 @@ window.addEventListener('storage', e => {
 
 // Show the selected page and update the navigation.
 function view(name) {
+    // Do not open workspace pages until the session has been verified.
+    if (!user || !token || !checkIdle() || $('app').hidden)
+        return;
+    if (!['dashboard', 'calendar', 'focus', 'settings'].includes(name))
+        return;
     $('new-task').hidden = name === 'calendar';
     document.querySelectorAll('.view').forEach(el => el.hidden = el.id !== name);
     document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === name));
@@ -251,9 +260,47 @@ function view(name) {
     };
     $('page-title').textContent = titles[name];
     $('subtitle').textContent = name === 'dashboard' ? 'Your AI-powered Planner.' : 'Your AI-powered Planner.';
-    if (name === 'settings')
+    if (name === 'settings') {
         calendarStatus();
+        loadAdminStats();
+    }
 }
+
+// Clear administrator information whenever the session changes.
+function clearAdminStats() {
+    $('admin-section').hidden = true;
+    $('admin-users').textContent = '—';
+    $('admin-tasks').textContent = '—';
+    $('admin-status').textContent = '';
+}
+
+// Request administrator totals only after checking the current user's role.
+async function loadAdminStats() {
+    const currentToken = token;
+    if (!user || !currentToken || $('app').hidden || user.role !== 'admin') {
+        clearAdminStats();
+        return;
+    }
+
+    clearAdminStats();
+    try {
+        const stats = await api('/admin/stats');
+        if (token !== currentToken || user?.role !== 'admin')
+            return;
+        $('admin-section').hidden = false;
+        $('admin-users').textContent = stats.users;
+        $('admin-tasks').textContent = stats.tasks;
+        $('admin-status').textContent = 'Statistics updated.';
+    }
+    catch (error) {
+        if (token !== currentToken)
+            return;
+        clearAdminStats();
+        notice(error.message);
+    }
+}
+
+$('refresh-admin').onclick = loadAdminStats;
 
 document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => view(b.dataset.view));
 function row(t) {
@@ -879,9 +926,10 @@ $('focus-pause').onclick = $('banner-pause').onclick = pauseFocus;
 $('focus-reset').onclick = resetFocus;
 $('focus-length').onchange = resetFocus;
 timerRender();
+const startupToken = token;
 if (token && checkIdle())
     api('/auth/me').then(u => {
-        if (token) {
+        if (token === startupToken && checkIdle()) {
             user = u;
             authView(true);
             activity();

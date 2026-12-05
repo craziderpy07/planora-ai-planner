@@ -107,6 +107,11 @@ app.use('/api/tasks', taskRoutes);
 app.use('/api/external', externalRoutes);
 app.use('/api/admin', adminRoutes);
 
+// Workspace URLs return the login shell, which verifies the session before showing any page.
+app.get(['/dashboard', '/calendar', '/focus', '/settings', '/admin', '/tasks'], (req, res) => {
+    res.redirect('/');
+});
+
 // Serve the frontend files from the public folder.
 app.use(express.static(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public')));
 app.use((req, res) => res.status(404).json({
