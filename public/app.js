@@ -511,7 +511,7 @@ $('task-form').onsubmit = async (e) => {
     if (!/^[A-Za-z ]+$/.test($('task-category').value))
         return notice('Category must contain only letters and spaces');
     const id = $('task-id').value, payload = {
-        title: $('task-title').value, description: $('task-description').value, due_at: $('task-due').value ? new Date($('task-due').value).toISOString() : null, estimated_minutes: $('task-minutes').value ? Number($('task-minutes').value) : null, priority: $('task-priority').value, category: $('task-category').value
+        title: $('task-title').value, description: $('task-description').value, due_at: $('task-due').value ? new Date($('task-due').value).toISOString() : null, estimated_minutes: $('task-minutes').value ? Number($('task-minutes').value) : null, priority: $('task-priority').value.trim().toLowerCase(), category: $('task-category').value
     };
     try {
         await api(id ? '/tasks/' + id : '/tasks', {
